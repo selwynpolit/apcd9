@@ -26,30 +26,15 @@ From Domains in GreenGeeks cPanel
 - dev.austinprogressivecalendar.com - /public_html/dev/docroot
 
 
-# .htaccess for prod site only. Each site has its own Drupal .htaccess in its web root.
-From ~/www:
 
-```
-#RewriteEngine on
-#RewriteRule (.*) live/docroot/$1 [L]
+## Production cron jobs
 
-#RewriteBase /web
+Minute	Hour	Day	Month	Weekday	Command	Actions
+0,30	*	*	*	*	wget -O - -q -t 1 https://www.austinprogressivecalendar.com/cron/<replace key>
+*/15	*	*	*	*	curl -s -o /dev/null --max-time 30 https://www.austinprogressivecalendar.com/calendar
 
-RewriteEngine on
-RewriteCond %{HTTP_HOST} ^austinprogressivecalendar.com$
-RewriteCond %{REQUEST_URI} !^.*www.*$
-RewriteRule ^(.*)$ http://www.austinprogressivecalendar.com [R=301]
+First one is Drupal cron, second one is to warm the page cache for the calendar page.
 
-RewriteCond %{HTTP_HOST} ^www\.austinprogressivecalendar\.com$ [NC]
-RewriteRule ^$ d9/web/index.php [L]
-RewriteCond %{HTTP_HOST} ^www\.austinprogressivecalendar\.com$ [NC]
-RewriteCond %{DOCUMENT_ROOT}/d9/web%{REQUEST_URI} -f
-RewriteRule .* d9/web/$0 [L]
-RewriteCond %{HTTP_HOST} ^www\.austinprogressivecalendar\.com$ [NC]
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule .* d9/web/index.php?q=$0 [QSA]
-```
 
 
 
