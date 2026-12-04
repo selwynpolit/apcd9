@@ -233,6 +233,17 @@ function apc_calendar_form_taxonomy_term_locations_form_alter(array &$form, Form
     $form['apc_geocode']['result'] = [
       '#type' => 'container',
     ];
+    // Pasted coordinates only fill the coordinates when the term already has
+    // an address -- see apc_calendar_geocode_apply_submit(). Say so up front.
+    $keeps_address = !empty($candidates[0]['from_coordinates'])
+      && _apc_calendar_geocode_term_has_address($form_state);
+    if ($keeps_address) {
+      $form['apc_geocode']['result']['note'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => t('Only the coordinates will be saved. The address already entered is kept.'),
+      ];
+    }
     if (count($candidates) === 1) {
       $form['apc_geocode']['result']['summary'] = [
         '#type' => 'html_tag',
@@ -254,7 +265,7 @@ function apc_calendar_form_taxonomy_term_locations_form_alter(array &$form, Form
     }
     $form['apc_geocode']['result']['apply'] = [
       '#type' => 'submit',
-      '#value' => t('Apply to address fields'),
+      '#value' => $keeps_address ? t('Apply coordinates') : t('Apply to address fields'),
       '#name' => 'apc_geocode_apply',
       '#submit' => ['apc_calendar_geocode_apply_submit'],
       '#limit_validation_errors' => [['apc_geocode', 'result', 'selected']],
@@ -355,6 +366,13 @@ function apc_calendar_geocode_lookup_ajax(array &$form, FormStateInterface $form
  * form for the admin to submit normally afterward, not lost, just not
  * saved by this button.
  *
+ * When the lookup was from pasted coordinates and the term already has an
+ * address, only field_geofield is written. Pasted coordinates are used for
+ * venues Nominatim can't find by address (e.g. a house number or city OSM
+ * doesn't have), and its reverse lookup then returns exactly that worse
+ * address -- often no house number and no city -- which would otherwise
+ * overwrite the correct one the admin typed.
+ *
  * @see apc_calendar_form_taxonomy_term_locations_form_alter()
  */
 function apc_calendar_geocode_apply_submit(array &$form, FormStateInterface $form_state): void {
@@ -367,12 +385,26 @@ function apc_calendar_geocode_apply_submit(array &$form, FormStateInterface $for
 
   /** @var \Drupal\taxonomy\TermInterface $term */
   $term = $form_state->getFormObject()->getEntity();
-  $term->set('field_address', $candidate['address']);
+  $keep_address = !empty($candidate['from_coordinates'])
+    && _apc_calendar_geocode_term_has_address($form_state);
+  if (!$keep_address) {
+    $term->set('field_address', $candidate['address']);
+  }
   $term->set('field_geofield', $candidate['geofield_value']);
   $term->save();
 
-  \Drupal::messenger()->addStatus(t('Address and coordinates saved. Review the fields below.'));
+  \Drupal::messenger()->addStatus($keep_address
+    ? t('Coordinates saved; the existing address was kept. Review the map below.')
+    : t('Address and coordinates saved. Review the fields below.'));
   $form_state->setRedirect('entity.taxonomy_term.edit_form', ['taxonomy_term' => $term->id()]);
+}
+
+/**
+ * Whether the location term being edited already has a saved address.
+ */
+function _apc_calendar_geocode_term_has_address(FormStateInterface $form_state): bool {
+  $term = $form_state->getFormObject()->getEntity();
+  return $term->hasField('field_address') && !$term->get('field_address')->isEmpty();
 }
 
 /**
@@ -387,7 +419,7 @@ function apc_calendar_geocode_apply_submit(array &$form, FormStateInterface $for
  *   accurate than anything re-derived from the address the reverse lookup
  *   resolved to.
  *
- * @return array{summary: string, address: array, geofield_value: string}
+ * @return array{summary: string, address: array, geofield_value: string, from_coordinates: bool}
  */
 function _apc_calendar_normalize_geocoder_address(\Geocoder\Model\Address $address, ?array $pasted_coordinates): array {
   $street_number = $address->getStreetNumber();
@@ -436,6 +468,7 @@ function _apc_calendar_normalize_geocoder_address(\Geocoder\Model\Address $addre
     'geofield_value' => ($lat !== NULL && $lon !== NULL)
       ? Json::encode(['type' => 'Point', 'coordinates' => [$lon, $lat]])
       : '',
+    'from_coordinates' => $pasted_coordinates !== NULL,
   ];
 }
 
