@@ -60,3 +60,11 @@ services:
       - '@?simple_sitemap.engines.index_now_submitter'
     tags:
       - { name: event_subscriber }
+
+  # Replaces core's modal renderer so a GET of the event popup route returns a
+  # page-cacheable response. Every other modal is passed straight to core's
+  # ModalRenderer; see EventPopupModalRenderer.
+  apc_calendar.event_popup_modal_renderer:
+    class: Drupal\apc_calendar\Render\EventPopupModalRenderer
+    decorates: main_content_renderer.modal
+    arguments: ['@title_resolver', '@renderer']

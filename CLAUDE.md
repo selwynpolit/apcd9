@@ -207,6 +207,25 @@ RewriteRule .* d9/web/index.php?q=$0 [QSA]
 
 Gitflow-style: work happens on `develop`, then merges into `main`; `main` is what gets deployed.
 
+## After a Drupal core update
+
+Custom code that copies or replaces core code, and so won't pick up a change core makes. Check each
+after updating `drupal/core`:
+
+- **`EventPopupModalRenderer`** (`apc_calendar/src/Render/`) replaces core's
+  `main_content_renderer.modal` and copies the body of core's `ModalRenderer::renderResponse()`
+  (`core/lib/Drupal/Core/Render/MainContent/ModalRenderer.php`) for GETs of the event popup route
+  (`/calendar/event/{nid}/{delta}`). It exists so the page cache can store popups for anonymous
+  visitors (1–12 s → ~0.05 s on a repeat click when the host is slow); the popup links are switched to
+  GET in `apc_brown/js/ajax-loading.js`, which also draws the big "Loading…" overlay. After an update:
+  diff core's `ModalRenderer::renderResponse()` against the copy and carry over any change. Then, as
+  anonymous, open a popup twice and check the second request's `X-Drupal-Cache` header says `HIT`.
+  Also click an event popup on `/calendar/upcoming` and on the `/calendar` grid and confirm it opens.
+  (The `curl` used for this: `GET /calendar/event/<nid>/0?_wrapper_format=drupal_modal&_drupal_ajax=1&dialogOptions[width]=800`.)
+- **`apc_brown/js/ajax-loading.js`** wraps `Drupal.Ajax.prototype.beforeSerialize()` and
+  `beforeSend()`, and replaces `Drupal.theme.ajaxProgressIndicatorFullscreen`, from
+  `core/misc/ajax.js`. If a popup stops showing the overlay or goes back to POST, look there first.
+
 ## Contrib module surface
 
 Notable contrib modules in use (see `composer.json` for the full/versioned list): `pathauto`,

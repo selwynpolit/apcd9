@@ -42,7 +42,9 @@
             url: href,
             dialogType: 'modal',
             dialog: { width: 520 },
-            progress: { type: 'throbber' },
+            // Big centred "Loading…" overlay (apc_brown/js/ajax-loading.js);
+            // its automatic switch only covers requests made from a link.
+            progress: { type: 'fullscreen' },
           }).execute();
         });
       });

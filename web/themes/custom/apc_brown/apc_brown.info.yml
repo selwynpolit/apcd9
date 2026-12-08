@@ -49,6 +49,8 @@ libraries-override:
   layout_builder/threecol_section: apc_brown/layout_builder_threecol_section
   layout_builder/fourcol_section: apc_brown/layout_builder_fourcol_section
 libraries-extend:
+  core/drupal.ajax:
+    - apc_brown/ajax-loading
   core/drupal.message:
     - apc_brown/drupal.message
   core/drupal.collapse:

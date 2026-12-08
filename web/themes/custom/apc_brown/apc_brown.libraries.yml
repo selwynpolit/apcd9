@@ -552,3 +552,18 @@ calendar-filter:
     - core/drupal
     - core/once
     - core/drupalSettings
+
+# Big "Loading…" overlay for AJAX links that open a dialog (event popups).
+# Attached via libraries-extend on core/drupal.ajax, so it only loads where
+# AJAX does. Must NOT list core/drupal.ajax as a dependency: extending a
+# library with one that depends on it makes the resolver recurse until PHP
+# runs out of memory.
+ajax-loading:
+  version: VERSION
+  js:
+    js/ajax-loading.js: {}
+  css:
+    component:
+      css/components/ajax-loading.css: {}
+  dependencies:
+    - core/drupal
