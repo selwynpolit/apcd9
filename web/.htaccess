@@ -44,7 +44,6 @@ AddType image/webp .webp
   # It is strongly recommended that you set zend.assertions to 1 on development
   # machines and to 0 or -1 in production.
   # See https://www.php.net/manual/en/ini.core.php#ini.zend.assertions
-  php_value zend.assertions 0
 </IfModule>
 
 # Requires mod_expires to be enabled.

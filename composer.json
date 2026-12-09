@@ -204,6 +204,12 @@
         "post-update-cmd": [
             "@dropzone-library"
         ],
+        "post-drupal-scaffold-cmd": [
+            "@htaccess-drop-zend-assertions"
+        ],
+        "htaccess-drop-zend-assertions": [
+            "sed -i.bak '/php_value zend.assertions/d' web/.htaccess && rm -f web/.htaccess.bak"
+        ],
         "dropzone-library": [
             "mkdir -p web/libraries/dropzone",
             "cp vendor/enyo/dropzone/dist/min/dropzone.min.js web/libraries/dropzone/dropzone-min.js",
