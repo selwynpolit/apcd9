@@ -799,14 +799,25 @@ link, which isn't ours).
 - [x] **Cron warm (the safety net, outside the repo) — in place on prod, 2026-10-15.** The crontab has
       `*/15 * * * * curl -s -o /dev/null --max-time 30 https://www.austinprogressivecalendar.com/calendar`
       (every **15** minutes, not 10 — fine, it just bounds the cold window at 15 min), next to the existing
-      `0,30 * * * *` Drupal cron `wget`. Re-warm doesn't cover the hourly max-age expiry or
+      `0,30 * * * *` Drupal cron line (now `drush cron`, see below). Re-warm doesn't cover the hourly max-age expiry or
       `drush cr`; this does. Recommended entry, every 5–10 minutes:
       `curl -s -o /dev/null --max-time 30 https://www.austinprogressivecalendar.com/calendar`
       It must be the exact public URL with no query string and no cookies. A cache *hit* does not
       extend an entry's expiry, so warming every 30 min would still leave up to a 30-minute cold window
       after each expiry — the interval is the worst-case exposure, not the cache lifetime. A hit costs
-      ~0.2 s, so frequent is cheap. (Prod's cron looks externally driven: `automated_cron` is enabled
-      but its interval reads 0, and cron last ran at :00 — confirm in cPanel.)
+      ~0.2 s, so frequent is cheap.
+- **Drupal cron runs from the crontab via Drush, and `automated_cron` is uninstalled (2026-12-08).**
+  Prod's crontab line is `0,30 * * * * cd ~/public_html/d9 && vendor/bin/drush cron --quiet`. It used to
+  be a `wget` of the `/cron/<key>` URL through Cloudflare. A run takes about 2 minutes (`system_cron`
+  ~50 s, `search` ~20 s, `simple_sitemap`/`update` ~12 s each), and a few runs a day were cut off by a
+  web timeout during queue processing. Each logged `2014 Cannot execute queries while other unbuffered
+  queries are active` from `_drupal_shutdown_function()` → `DatabaseLockBackend::releaseAll()` at :02 or
+  :32, with no "Cron run completed." in dblog. Drush has no web timeout. `automated_cron` (interval
+  10800) never fired with a 30-minute crontab, and as a fallback it would run cron inside a visitor's
+  request, the setup that was failing, so it was removed. Downsides: if the crontab breaks, cron stops
+  completely, so check "Cron last run" on `/admin/reports/status` now and then. A Drush cron run doesn't
+  fire `kernel.terminate`, so it doesn't re-warm `/calendar` (the 15-minute `curl` covers that). `--quiet`
+  plus `MAILTO=""` hide Drush errors; to debug, append `>> ~/cron.log 2>&1` to the line.
 - [x] **After deploy (done 2026-10-15; see the prod numbers above):** re-measure with the baseline above;
       time an event save; check `/calendar` returns `x-drupal-cache: HIT` right after a save. Cold is now
       ~1.3 s, so a longer page `max-age`
