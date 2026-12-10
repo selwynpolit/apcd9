@@ -72,19 +72,19 @@ Merge into main for deployment steps:
 
 ## Deployment
 - ssh into greengeeks
-- cd ~/www/d9   (staging: ~/www/apcdev)
+- cd ~/www/d9   (for dev use: ~/www/apcdev)
 - same as ~/public_html/d9 and ~/public_html/apcdev
 - `chmod u+w web/sites/default web/sites/default/settings.php`  (unlock — see below)
 - git pull
 - composer install --no-dev
 - composer patches-repatch  (ONLY when patches/ or composer.json's patches changed)
-- drush updb
+- drush updb -y
 - drush cr
 - drush cst
 - drush cim -y
 - drush cr
 - `chmod 444 web/sites/default/settings.php; chmod 555 web/sites/default`  (re-lock)
-- `curl -s -o /dev/null https://www.austinprogressivecalendar.com/calendar`  (re-warm the page cache)
+- `curl -s -o /dev/null https://www.austinprogressivecalendar.com/calendar`  (prod only: re-warm the page cache)
 
 ### "Permission denied" on web/sites/default/settings.php
 
