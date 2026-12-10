@@ -785,8 +785,11 @@ link, which isn't ours).
       warm per request (a bulk approve or an import batch = one), a 60 s lock so overlapping warms
       don't stack, failures logged as warnings and swallowed. The URL is built from the current
       request's host, so each environment warms itself. **Off under DDEV** (`IS_DDEV_PROJECT`); force
-      with `$settings['apc_calendar_rewarm'] = TRUE;`. Not triggered from Drush (it doesn't dispatch
-      `kernel.terminate`).
+      with `$settings['apc_calendar_rewarm'] = TRUE;`. **Skipped on the command line**
+      (`PHP_SAPI === 'cli'`). Drush *does* dispatch `kernel.terminate` after some commands (seen after a
+      `cim` that installed/uninstalled modules), but with no `uri` configured the URL comes out as
+      `http://default/calendar` and the warm fails with "Could not resolve host: default". Before the
+      CLI check (2026-12-09) that showed up as a warning after `cim` on dev.
       Does it slow saving? Shouldn't: prod runs LiteSpeed (`lsphp`), and Symfony's `Response::send()`
       calls `litespeed_finish_request()`, so the response is flushed before terminate work runs (same
       mechanism `IndexNowOnPublishSubscriber` already relies on). **Verified on prod 2026-10-15** by
@@ -815,8 +818,8 @@ link, which isn't ours).
   :32, with no "Cron run completed." in dblog. Drush has no web timeout. `automated_cron` (interval
   10800) never fired with a 30-minute crontab, and as a fallback it would run cron inside a visitor's
   request, the setup that was failing, so it was removed. Downsides: if the crontab breaks, cron stops
-  completely, so check "Cron last run" on `/admin/reports/status` now and then. A Drush cron run doesn't
-  fire `kernel.terminate`, so it doesn't re-warm `/calendar` (the 15-minute `curl` covers that). `--quiet`
+  completely, so check "Cron last run" on `/admin/reports/status` now and then. The re-warm subscriber
+  skips the command line, so a Drush cron run doesn't re-warm `/calendar` (the 15-minute `curl` covers that). `--quiet`
   plus `MAILTO=""` hide Drush errors; to debug, append `>> ~/cron.log 2>&1` to the line.
 - [x] **After deploy (done 2026-10-15; see the prod numbers above):** re-measure with the baseline above;
       time an event save; check `/calendar` returns `x-drupal-cache: HIT` right after a save. Cold is now

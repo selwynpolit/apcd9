@@ -42,8 +42,12 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * $settings['apc_calendar_rewarm'] = TRUE;
  * @endcode
  *
- * Not triggered from Drush: it doesn't dispatch kernel.terminate. Imports run
- * from the command line are covered by the cron warm instead.
+ * Skipped on the command line. Drush does dispatch kernel.terminate (after
+ * `cim`, `cron` and the like), but it has no real request: the URL comes out
+ * as http://default/calendar, which can't be resolved. Production cron runs
+ * through `drush cron`, so without this check every cron run that saved a
+ * node would log a warning. Command-line saves are covered by the
+ * crontab's curl warm instead.
  */
 final class CalendarRewarmSubscriber implements EventSubscriberInterface {
 
@@ -68,6 +72,10 @@ final class CalendarRewarmSubscriber implements EventSubscriberInterface {
     // One warm per request however many saves it contained (a bulk approve
     // of 40 events, a Feeds batch).
     $this->tracker->reset();
+
+    if (PHP_SAPI === 'cli') {
+      return;
+    }
 
     if (!Settings::get('apc_calendar_rewarm', !getenv('IS_DDEV_PROJECT'))) {
       return;
