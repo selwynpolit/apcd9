@@ -22,7 +22,7 @@
         <h1 class="apc-upcoming__title">{{ heading ?: 'Upcoming events'|t }}</h1>
         {# Phones never see this: /calendar sends them here, and a month grid
            doesn't fit their screen (hidden by CSS at the same 768px). #}
-        <a class="apc-upcoming__month-link" href="{{ path('view.calendar.page_1') }}">{{ 'Month view'|t }} &rarr;</a>
+        <a class="button apc-upcoming__month-link" href="{{ path('view.calendar.page_1') }}">{{ 'Month view'|t }} &rarr;</a>
       </div>
 
       {# Collapsed by default so the list is the first thing on a phone; the

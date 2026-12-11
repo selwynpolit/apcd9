@@ -31,8 +31,42 @@
   .apc-upcoming__layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 20rem;
-    gap: var(--sp2);
+    gap: var(--sp3);
     align-items: start;
+  }
+}
+
+/* Olivero's "content-medium" region puts the main block in grid columns
+   3-12 of 14, leaving two empty columns on the right that read as dead
+   space on a wide screen. On desktop, let this page run to the grid's right
+   edge (left edge unchanged, so it still lines up with the breadcrumb). */
+@media (min-width: 62.5rem) {
+  .layout--pass--content-medium > .block-system-main-block:has(> .block__content > .apc-upcoming) {
+    grid-column: 3 / -1;
+  }
+
+  /* ...and drop this wrapper's own right padding; the container's padding
+     still keeps the sidebar off the page edge. */
+  .apc-upcoming {
+    padding-inline-end: 0;
+  }
+}
+
+/* Only once the container has hit its max-width is there empty page to its
+   right; then pull over the container's padding as well. Below this width
+   the container already reaches the page edge, and doing it would put the
+   sidebar flush against the window. */
+@media (min-width: 96rem) {
+  .apc-upcoming {
+    margin-inline-end: calc(-1 * var(--container-padding));
+  }
+}
+
+/* Wider screens get more breathing room between the event list and the
+   sidebar, so the two columns don't read as one block. */
+@media (min-width: 90rem) {
+  .apc-upcoming__layout {
+    gap: var(--sp4);
   }
 }
 
@@ -144,6 +178,14 @@
   font-size: 1.25rem;
   color: var(--color-accent-800);
   margin: 0 0 var(--sp1);
+  text-align: center;
+}
+
+/* The photos sit centered in the box; center the "See…" link under them
+   (and under the posts list) to match the heading. */
+.apc-upcoming__sidebar-box > .apc-front__more-link {
+  display: block;
+  text-align: center;
 }
 
 /* The signs wall grid is built for full-page width -- three-across breaks
@@ -200,9 +242,31 @@
   column-gap: var(--sp1, 1.125rem);
 }
 
+/* "Month view" -- a colored CTA in the same red-orange as the homepage's
+   "Browse the full calendar" button (.apc-front__cta-big), sized to sit in
+   the heading row. */
 .apc-upcoming__month-link {
-  font-weight: 600;
+  height: auto;
+  margin: 0;
+  padding-block: var(--sp0-5, 0.5625rem);
+  padding-inline: var(--sp1-5, 1.6875rem);
+  font-size: 1rem;
+  font-weight: 700;
   white-space: nowrap;
+  color: var(--color--white);
+  background-color: var(--color-accent-2);
+  border-color: var(--color-accent-2);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease-out;
+}
+
+.apc-upcoming__month-link:hover,
+.apc-upcoming__month-link:focus {
+  color: var(--color--white);
+  background-color: var(--color-accent-2-600);
+  border-color: var(--color-accent-2-600);
+  transform: scale(1.03);
 }
 
 /* The month grid isn't offered on phones (/calendar sends them to this
