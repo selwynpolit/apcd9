@@ -356,6 +356,26 @@ a.apc-front__card-title:focus {
   color: var(--color-accent-600);
 }
 
+/* "See upcoming events" / "See the full wall of signs" -- a centered,
+   larger-than-default button under the Coming up strip and the signs wall. Uses the theme's normal primary colour (not the
+   red-orange of .apc-front__cta-big) so the bottom-of-page "Browse the full
+   calendar" stays the page's one loud ask. */
+.apc-front__section-cta {
+  text-align: center;
+  margin-block-start: var(--sp1-5, 1.6875rem);
+}
+
+.apc-front__cta-medium {
+  height: auto;
+  margin: 0;
+  padding-block: var(--sp0-75, 0.84375rem);
+  padding-inline: var(--sp2);
+  font-size: 1.125rem;
+  font-weight: 700;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
 .apc-front__footer-cta {
   text-align: center;
   padding-block: var(--sp1);
@@ -363,7 +383,7 @@ a.apc-front__card-title:focus {
 
 /* A louder CTA than the plain .button--primary used in the hero -- bigger,
    solid red-orange fill, a slight tilt that straightens on hover. Sits
-   right under the hero, ahead of "Coming up", as the page's one big ask. */
+   right under the hero, at the bottom of the page, as its one big ask. */
 .apc-front__cta-big {
   height: auto;
   margin: 0;

@@ -29,6 +29,41 @@
      engines without adding anything to the layout. #}
   <h1 class="visually-hidden">{{ 'Austin Progressive Calendar'|t }}</h1>
 
+  {% if upcoming_events %}
+    <section class="apc-front__upcoming">
+      <h2 class="apc-front__heading">{{ 'Coming up'|t }}</h2>
+      <div class="apc-front__upcoming-row">
+        {% for event in upcoming_events %}
+          <div class="apc-front__upcoming-card">{{ event }}</div>
+        {% endfor %}
+      </div>
+      <div class="apc-front__section-cta">
+        <a class="button button--primary apc-front__cta-medium" href="/calendar/upcoming">{{ 'See upcoming events'|t }} &rarr;</a>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if featured_event %}
+    <section class="apc-front__featured">
+      <h2 class="apc-front__heading">{{ 'Featured event'|t }}</h2>
+      <div class="apc-front__corkboard">
+        <div class="apc-front__featured-card">{{ featured_event }}</div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if signs_wall %}
+    <section class="apc-front__wall">
+      <h2 class="apc-front__heading">{{ 'Fresh off the bulletin board'|t }}</h2>
+      <div class="apc-front__corkboard">
+        {{ signs_wall }}
+      </div>
+      <div class="apc-front__section-cta">
+        <a class="button button--primary apc-front__cta-medium" href="/photos">{{ 'See the full wall of signs'|t }} &rarr;</a>
+      </div>
+    </section>
+  {% endif %}
+
   <section class="apc-front__hero">
     <img class="apc-front__mascot" src="{{ directory }}/images/apc_logo.jpg" alt="{{ 'Austin Progressive Calendar mascot'|t }}">
     <div class="apc-front__intro">
@@ -58,36 +93,5 @@
   <section class="apc-front__footer-cta">
     <a class="button button--primary apc-front__cta-big" href="/calendar">{{ 'Browse the full calendar'|t }} &rarr;</a>
   </section>
-
-  {% if upcoming_events %}
-    <section class="apc-front__upcoming">
-      <h2 class="apc-front__heading">{{ 'Coming up'|t }}</h2>
-      <div class="apc-front__upcoming-row">
-        {% for event in upcoming_events %}
-          <div class="apc-front__upcoming-card">{{ event }}</div>
-        {% endfor %}
-      </div>
-      <a class="apc-front__more-link" href="/calendar/upcoming">{{ 'See upcoming events'|t }} &rarr;</a>
-    </section>
-  {% endif %}
-
-  {% if featured_event %}
-    <section class="apc-front__featured">
-      <h2 class="apc-front__heading">{{ 'Featured event'|t }}</h2>
-      <div class="apc-front__corkboard">
-        <div class="apc-front__featured-card">{{ featured_event }}</div>
-      </div>
-    </section>
-  {% endif %}
-
-  {% if signs_wall %}
-    <section class="apc-front__wall">
-      <h2 class="apc-front__heading">{{ 'Fresh off the bulletin board'|t }}</h2>
-      <div class="apc-front__corkboard">
-        {{ signs_wall }}
-      </div>
-      <a class="apc-front__more-link" href="/photos">{{ 'See the full wall of signs'|t }} &rarr;</a>
-    </section>
-  {% endif %}
 
 </div>
