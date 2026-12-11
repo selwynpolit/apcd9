@@ -186,10 +186,12 @@
   margin-block-end: var(--sp1);
 }
 
-/* Framed like a small mounted print: a surface-colour mat plus the same
-   elevated-card shadow the site branding logo and location card already
-   use (--radius-md/--shadow-lg, defined above) -- reused rather than a
-   one-off value so this reads as the same design language, not a new one. */
+/* Framed like a small mounted print: a surface-colour mat plus a layered
+   shadow. The single soft --shadow-lg this used to use read as a faint haze
+   on the tan backgrounds rather than a print lying on paper; what sells that
+   is a tight, darker contact shadow right at the edges, with a medium and a
+   soft layer further out for lift. Same warm #2e2b25 as the --shadow-*
+   tokens in theme/apc.css. */
 .apc-photo-gallery__photo {
   display: block;
   width: 100%;
@@ -198,7 +200,10 @@
   background: var(--color-surface);
   cursor: pointer;
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    0 1px 3px color-mix(in srgb, #2e2b25 50%, transparent),
+    0 6px 14px color-mix(in srgb, #2e2b25 40%, transparent),
+    0 16px 32px color-mix(in srgb, #2e2b25 28%, transparent);
   overflow: hidden;
 }
 
