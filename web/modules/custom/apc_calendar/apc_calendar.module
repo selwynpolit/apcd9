@@ -502,12 +502,52 @@ function apc_calendar_prefix_url_scheme(array &$element, FormStateInterface $for
 }
 
 /**
+ * Form #after_build: apply Honeypot's time limit only to real submissions.
+ *
+ * Honeypot counts any button pressed within 5 seconds of opening a form as a
+ * spam failure, "Add media" and "Suggest tags" included, and each failure makes
+ * everyone at that address wait longer to submit (up to 5 minutes). The hidden
+ * trap field is left alone and still applies to every button.
+ *
+ * An #after_build because Honeypot's own hook_form_alter() runs after this
+ * module's, so its element doesn't exist yet in ours. Delete this once Honeypot
+ * fixes https://www.drupal.org/project/honeypot/issues/2396193.
+ */
+function apc_calendar_honeypot_ignore_helper_buttons(array $form, FormStateInterface $form_state): array {
+  if (isset($form['honeypot_time']['#element_validate'])) {
+    $form['honeypot_time']['#apc_element_validate'] = $form['honeypot_time']['#element_validate'];
+    $form['honeypot_time']['#element_validate'] = ['apc_calendar_validate_honeypot_time'];
+  }
+  return $form;
+}
+
+/**
+ * Runs Honeypot's time check, unless a helper button was pressed.
+ *
+ * "Helper" follows core's rule for skipping full validation (see
+ * FormValidator::determineLimitValidationErrors()): the button limits
+ * validation, and either submits nothing ("Add media") or has its own submit
+ * handlers ("Suggest tags"), so the form itself isn't saved.
+ */
+function apc_calendar_validate_honeypot_time(array &$element, FormStateInterface $form_state, array &$complete_form): void {
+  $trigger = $form_state->getTriggeringElement();
+  $saves_form = $form_state->isSubmitted() && !isset($trigger['#submit']);
+  if (($trigger['#limit_validation_errors'] ?? FALSE) !== FALSE && !$saves_form) {
+    return;
+  }
+  foreach ($element['#apc_element_validate'] as $callback) {
+    call_user_func_array($form_state->prepareCallback($callback), [&$element, &$form_state, &$complete_form]);
+  }
+}
+
+/**
  * Implements hook_form_FORM_ID_alter() for node_calendar_event_form (add).
  *
  * @see _apc_calendar_calendar_event_form_alter()
  */
 function apc_calendar_form_node_calendar_event_form_alter(array &$form, FormStateInterface $form_state): void {
   _apc_calendar_calendar_event_form_alter($form, $form_state);
+  $form['#after_build'][] = 'apc_calendar_honeypot_ignore_helper_buttons';
 }
 
 /**
@@ -562,6 +602,7 @@ function apc_calendar_form_node_calendar_event_edit_form_alter(array &$form, For
  */
 function apc_calendar_form_node_community_photo_form_alter(array &$form, FormStateInterface $form_state): void {
   _apc_calendar_community_photo_form_alter($form, $form_state);
+  $form['#after_build'][] = 'apc_calendar_honeypot_ignore_helper_buttons';
 }
 
 /**

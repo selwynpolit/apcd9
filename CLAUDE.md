@@ -99,8 +99,17 @@ ddev drush uli                     # generate a one-time admin login link
 ddev drush @apc.prod <command>     # run drush against production over SSH
 ```
 
-There is no custom PHPUnit/JS test suite in this repo (only Drupal core's own tests under
+There is no custom PHPUnit suite in this repo (only Drupal core's own tests under
 `web/core/tests`); there are no lint/build scripts defined in `composer.json`.
+
+**Playwright browser tests** live in `test/playwright` (Lullabot/ddev-playwright add-on, runs
+inside the web container): `ddev playwright test`. Anonymous and read-only, desktop (1280) and
+phone (Pixel 7) projects: the page sweep, the event popup (GET, fits, closes, page-cache HIT),
+the phone `/calendar` → `/calendar/upcoming` redirect and filter, the photo lightboxes and
+filters. **Form submission tests** (anonymous event and photo submissions, form rules) write to the
+local database and clean up after themselves; they refuse to run anywhere else:
+`ddev playwright test --config=playwright.forms.config.ts`. See `_readme/playwright.md`. Run after layout/CSS/JS changes, after a core update, and
+before a deploy.
 
 The closest thing to a regression check is the **anonymous site sweep** — see
 `_readme/anonymous-site-sweep.md`. `python3 _readme/site-sweep-http.py` (status codes, error text,
@@ -222,6 +231,9 @@ after updating `drupal/core`:
   anonymous, open a popup twice and check the second request's `X-Drupal-Cache` header says `HIT`.
   Also click an event popup on `/calendar/upcoming` and on the `/calendar` grid and confirm it opens.
   (The `curl` used for this: `GET /calendar/event/<nid>/0?_wrapper_format=drupal_modal&_drupal_ajax=1&dialogOptions[width]=800`.)
+  `test/playwright/tests/event-popup.spec.ts` automates all of this. The cache-HIT test skips on
+  local, where the `local` split turns the page cache off, so run it against staging with
+  `BASE_URL` (see `_readme/playwright.md`).
 - **`apc_brown/js/ajax-loading.js`** wraps `Drupal.Ajax.prototype.beforeSerialize()` and
   `beforeSend()`, and replaces `Drupal.theme.ajaxProgressIndicatorFullscreen`, from
   `core/misc/ajax.js`. If a popup stops showing the overlay or goes back to POST, look there first.

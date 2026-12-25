@@ -32,6 +32,11 @@ legacy links/images below 404 on both.
 
 ## 2. Browser sweep (needs a logged-out browser tab)
 
+**Superseded for routine use by the Playwright tests** (`ddev playwright test`, see
+`_readme/playwright.md`). They run the same page checks, the event popup, the lightboxes and the
+`/photos` filters at real desktop and phone viewports, with no logout and no pasting. The manual
+method below still works for ad hoc checks in the real Chrome.
+
 The real Chrome (`mcp__claude-in-chrome__*`) is normally logged in as admin, and admin
 markup hides anonymous-only bugs, so log out first. Permission to do this on the **local
 DDEV site** was given explicitly; it does not extend to production or any other site.
@@ -53,7 +58,7 @@ DDEV site** was given explicitly; it does not extend to production or any other 
    const pages = ['/', '/calendar', '/calendar/upcoming', '/node/295', '/locations/acc-highland',
                   '/photos', '/photos/cnn-banned-white-house', '/taxonomy/term/144', '/contact',
                   '/user/login', '/node/add/calendar_event', '/node/add/community_photo',
-                  '/blog', '/whats-it-all-about'];
+                  '/blog', '/about'];
    for (const width of [1280, 412]) console.log(await apcSweep.pages(pages, width));
    await apcSweep.overlays('/', 412);                 // popup + hero/wall lightboxes
    await apcSweep.overlays('/calendar/upcoming', 412);
