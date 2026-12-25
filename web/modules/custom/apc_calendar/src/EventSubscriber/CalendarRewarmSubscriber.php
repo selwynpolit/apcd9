@@ -33,7 +33,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * one, and no query string is added.
  *
  * Deliberately best-effort. A failure is logged and ignored; the cron-driven
- * curl described in CLAUDE.md remains the safety net for anything this misses
+ * curl in _readme/calendar-performance.md remains the safety net for anything this misses
  * (the hourly max-age expiry, `drush cr`, a warm skipped by the lock).
  *
  * Off by default under DDEV, where a self-request to the https project host

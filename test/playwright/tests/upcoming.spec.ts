@@ -4,7 +4,7 @@ import { visit } from './helpers';
 /**
  * Phones go from /calendar to /calendar/upcoming (calendar-mobile-redirect.js),
  * and the upcoming list's category filter submits itself (upcoming-filter.js).
- * See CLAUDE.md, "Mobile /calendar".
+ * See _readme/calendar-performance.md, "Mobile /calendar".
  */
 
 test.describe('phone', () => {

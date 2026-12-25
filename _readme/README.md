@@ -30,10 +30,10 @@ From Domains in GreenGeeks cPanel
 ## Production cron jobs
 
 Minute	Hour	Day	Month	Weekday	Command	Actions
-0,30	*	*	*	*	wget -O - -q -t 1 https://www.austinprogressivecalendar.com/cron/<replace key>
+0,30	*	*	*	*	cd ~/public_html/d9 && PATH=/usr/local/bin:$PATH vendor/bin/drush cron > ~/cron.log 2>&1
 */15	*	*	*	*	curl -s -o /dev/null --max-time 30 https://www.austinprogressivecalendar.com/calendar
 
-First one is Drupal cron, second one is to warm the page cache for the calendar page.
+First one is Drupal cron (keep the `PATH=` part, see [hosting.md](hosting.md)), second one is to warm the page cache for the calendar page.
 
 
 
@@ -309,7 +309,7 @@ has a `nid` and nothing failed, `manifest.yml` and the now-empty batch directory
 nothing is left on dev/prod afterward.
 
 Full workflow, why the reset step matters, and known gaps:
-[assets/Plans/photo-batch-import-task.md](assets/Plans/photo-batch-import-task.md).
+[assets/Plans/photo-batch-import-task.md](../assets/Plans/photo-batch-import-task.md).
 
 
 ## Importing events from external calendars
@@ -371,7 +371,7 @@ Feeds import iCal calendars (Forward TX is the first source) into `calendar_even
    cron run.
 
 A calendar published as RSS/Atom or scraped HTML instead of iCal needs a new feed *type*, not just a
-new feed — see [assets/Plans/event-import-task.md](assets/Plans/event-import-task.md) ("Genericity")
+new feed — see [assets/Plans/event-import-task.md](../assets/Plans/event-import-task.md) ("Genericity")
 before building one.
 
 ### Reproducing a feed on another environment (dev, prod)
@@ -394,4 +394,4 @@ To reproduce the Forward TX feed:
 
 Full design, real bugs hit on the first live import, and why several tempting shortcuts (auto-
 expanding recurrence, deleting rejects, an entity-level location-required constraint) were rejected:
-[assets/Plans/event-import-task.md](assets/Plans/event-import-task.md).
+[assets/Plans/event-import-task.md](../assets/Plans/event-import-task.md).

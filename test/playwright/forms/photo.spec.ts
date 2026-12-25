@@ -16,7 +16,7 @@ test('visitor submits a photo @phone', async ({ page, browser }, info) => {
   // Dropzone keeps its real file input at the end of <body>.
   await page.locator('input.dz-hidden-input').last().setInputFiles(path);
 
-  // The crosshair (CLAUDE.md item J): shown, at the 50,25 default, and movable.
+  // The crosshair (_readme/imports-and-roles.md item J): shown, at the 50,25 default, and movable.
   const indicator = dialog.locator('.focal-point-indicator');
   if (!(await indicator.isVisible())) {
     const proceed = dialog.getByRole('button', { name: /^(add|upload|continue)/i }).last();
