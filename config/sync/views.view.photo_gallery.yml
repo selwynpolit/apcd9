@@ -802,12 +802,12 @@ display:
       path: photos
       menu:
         type: normal
-        title: 'Photo Gallery'
-        description: 'Browse Protest Signs and Community Photos'
+        title: Gallery
+        description: 'Protest signs and community photos'
         weight: 0
         expanded: false
         menu_name: main
-        parent: ''
+        parent: 'menu_link_content:d0a4a9c5-0b0e-4c55-9d0c-6d6f1f3a5e02'
         context: '0'
     cache_metadata:
       max-age: -1

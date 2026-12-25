@@ -83,15 +83,20 @@
             @see https://www.drupal.org/project/drupal/issues/3115445
           #}
           {% set aria_id = (aria_id ~ loop.index)|clean_id %}
+          {# Shown under the links inside a group, in place of a hover tooltip. #}
+          {% set description = is_top_level_menu ? '' : item.original_link.description %}
           {% set link_title %}
             <span class="primary-nav__menu-link-inner primary-nav__menu-link-inner--level-{{ menu_level + 1 }}">{{ item.title }}</span>
+            {% if description %}
+              <span class="primary-nav__menu-description">{{ description }}</span>
+            {% endif %}
           {% endset %}
 
           {% if menu_item_type == 'link' or menu_item_type == 'nolink' %}
             {{ link(menu_item_type == 'link' ? link_title : item.title, item.url, {
               'class': link_classes,
               'data-drupal-selector': is_top_level_menu ? 'primary-nav-menu-link-has-children' : false,
-              })
+              }|merge(description ? {'title': false} : {}))
             }}
 
             {% if item.below %}
@@ -122,6 +127,10 @@
 
           {% elseif menu_item_type == 'button' %}
 
+            {# The phone menu keeps groups open, so it shows this instead of the button. #}
+            {% if is_top_level_menu and item.below %}
+              <span class="primary-nav__group-label">{{ item.title }}</span>
+            {% endif %}
             {{ link(link_title, item.url, {
               'class': link_classes,
               'aria-controls': is_top_level_menu and item.below ? aria_id : false,

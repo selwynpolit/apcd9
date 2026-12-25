@@ -468,12 +468,12 @@ display:
       path: calendar
       menu:
         type: normal
-        title: Calendar
-        description: Calendar
-        weight: 0
+        title: 'Month view'
+        description: 'The full calendar grid'
+        weight: 1
         expanded: false
         menu_name: main
-        parent: ''
+        parent: 'menu_link_content:d0a4a9c5-0b0e-4c55-9d0c-6d6f1f3a5e01'
         context: '0'
     cache_metadata:
       max-age: -1

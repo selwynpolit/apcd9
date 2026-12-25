@@ -486,3 +486,90 @@ function apc_calendar_update_10004(): string {
   $block->save();
   return (string) t('Added alt text to the GreenGeeks seal image.');
 }
+
+/**
+ * Group the main menu under Events, Photos and About, with shorter names.
+ *
+ * These links are content, not config, so they can't come through cim. The
+ * calendar, gallery and blog links belong to their views; those are placed by
+ * config, using the UUIDs of the group links created here.
+ */
+function apc_calendar_update_10005(): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('menu_link_content');
+  $events = 'd0a4a9c5-0b0e-4c55-9d0c-6d6f1f3a5e01';
+  $photos = 'd0a4a9c5-0b0e-4c55-9d0c-6d6f1f3a5e02';
+  $about = 'd0a4a9c5-0b0e-4c55-9d0c-6d6f1f3a5e03';
+
+  // Each group is a button that opens its links, not a page of its own.
+  foreach ([
+    [$events, 'Events', 0],
+    [$photos, 'Photos', 10],
+    [$about, 'About', 30],
+  ] as [$uuid, $title, $weight]) {
+    if (!$storage->loadByProperties(['uuid' => $uuid])) {
+      $storage->create([
+        'uuid' => $uuid,
+        'title' => $title,
+        'link' => ['uri' => 'route:<button>'],
+        'menu_name' => 'main',
+        'weight' => $weight,
+      ])->save();
+    }
+  }
+
+  $links = [
+    'c56ce054-8476-4869-9289-ce37178d19e2' => [
+      'title' => 'Upcoming',
+      'description' => "A list of what's coming up",
+      'parent' => "menu_link_content:$events",
+      'weight' => 0,
+    ],
+    'a35b12e6-c02a-453b-915e-a06abc315e80' => [
+      'title' => 'Key dates',
+      'description' => 'Big Austin events and holidays to check before you plan your own',
+      'parent' => "menu_link_content:$events",
+      'weight' => 2,
+    ],
+    'b7f85648-1bb3-4a34-9237-4ce5a3ff4609' => [
+      'title' => 'Add photo',
+      'description' => 'Share a photo, meme or sign',
+      'parent' => "menu_link_content:$photos",
+      'weight' => 1,
+    ],
+    'ac9dddea-9380-44f8-b66a-23cd898578c0' => [
+      'title' => 'About us',
+      'description' => "What's it all about?",
+      'parent' => "menu_link_content:$about",
+      'weight' => 0,
+    ],
+    '600f1d41-332f-4015-becc-f9f91b3d7966' => [
+      'title' => 'Election resources',
+      'description' => 'Election support resources for 2026',
+      'parent' => "menu_link_content:$about",
+      'weight' => 1,
+    ],
+    '105fbbcd-4f02-4c49-a821-295f64425adb' => [
+      'title' => 'Add event',
+      'description' => 'Add your own events to our calendar',
+      'parent' => '',
+      'weight' => 40,
+    ],
+  ];
+  $missing = [];
+  foreach ($links as $uuid => $values) {
+    $found = $storage->loadByProperties(['uuid' => $uuid]);
+    if (!$found) {
+      $missing[] = $values['title'];
+      continue;
+    }
+    $link = reset($found);
+    foreach ($values as $field => $value) {
+      $link->set($field, $value);
+    }
+    $link->save();
+  }
+
+  return $missing
+    ? 'Main menu grouped. Links not found, add by hand: ' . implode(', ', $missing)
+    : 'Main menu grouped.';
+}

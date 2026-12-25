@@ -311,3 +311,13 @@ Done — full design was in `location-address-lookup-task.md` (now removed; supe
 - Also non-obvious: the `apc_geocode` fieldset needs `'#tree' => TRUE` for its children's form
   values to nest under `['apc_geocode', ...]` — without it Drupal flattens them to top-level keys,
   silently breaking every `$form_state->getValue(['apc_geocode', ...])` call in the form.
+
+### Main menu (2026-12-25)
+
+- The links are content, moved by `apc_calendar_update_10005()` (`updb`). Month view, Gallery and Blog belong
+  to their views, so those move with `cim`. Run `updb` first, as the deploy steps do: the views' links point at
+  group links the update creates.
+- Events, Photos and About are `route:<button>` links with no page of their own. A link's description shows
+  under it inside a group, on desktop and phone.
+- "Add event" gets its button style, and "Month view" is hidden at 768px and below, by path. See "Menu
+  groups" in `apc_brown/css/theme/apc.css`.

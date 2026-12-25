@@ -7,6 +7,9 @@ Everything before 2026-12-24 was built from the git history.
 ## 2026
 
 ### December
+- **12-25** Shorter main menu grouped under Events, Photos and About, with a phone layout; `/calendar` uses the full window width
+- **12-25** Added Playwright tests for the menu and the calendar's width
+- **12-24** Wide screens: centered the page, dropped the background pattern, gave the desktop menu its own row
 - **12-24** Fixed prod's cron job, which wasn't running because it picked up the wrong PHP (changed in cPanel)
 - **12-24** Split `CLAUDE.md` into `_readme/` files, corrected outdated notes, started this log
 - **12-24** Playwright browser and form tests; stopped Honeypot penalizing helper buttons

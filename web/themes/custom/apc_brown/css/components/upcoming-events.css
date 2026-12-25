@@ -52,13 +52,17 @@
   }
 }
 
-/* Only once the container has hit its max-width is there empty page to its
-   right; then pull over the container's padding as well. Below this width
-   the container already reaches the page edge, and doing it would put the
-   sidebar flush against the window. */
+/* Once the page is wide enough to be centered in the window (see "Wide
+   screens" in apc.css), leave one empty column on each side instead of two on
+   the left, so this page is centered too. The breadcrumb moves with it. */
 @media (min-width: 96rem) {
+  .layout--pass--content-medium > .block-system-main-block:has(> .block__content > .apc-upcoming),
+  .main-content__container:has(.apc-upcoming) .region--breadcrumb > * {
+    grid-column: 2 / -2;
+  }
+
   .apc-upcoming {
-    margin-inline-end: calc(-1 * var(--container-padding));
+    padding-inline-start: 0;
   }
 }
 

@@ -64,6 +64,17 @@
   function init(primaryNav) {
     const resizeObserver = new ResizeObserver(checkIfDesktopNavigationWraps);
     resizeObserver.observe(primaryNav);
+
+    // The fallback font is wider than the web font, so the menu can wrap while
+    // the font is still loading. Check again once it has loaded.
+    document.fonts.ready.then(() => {
+      if (document.body.classList.contains('is-always-mobile-nav')) {
+        transitionToDesktopNavigation(
+          primaryNav,
+          primaryNav.querySelector('.primary-nav__menu-item'),
+        );
+      }
+    });
   }
 
   /**

@@ -25,3 +25,9 @@ definitions:
     weight: 4
     expanded: false
     enabled: false
+  standard__front_page:
+    menu_name: main
+    parent: ''
+    weight: 0
+    expanded: false
+    enabled: false
